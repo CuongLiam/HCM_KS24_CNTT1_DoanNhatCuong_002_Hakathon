@@ -2,27 +2,22 @@ package ra.business;
 
 import ra.entity.Employee;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
 public class EmployeeBusiness {
-    private static List<Employee> instance;
+    private final List<Employee> instance;
+    private final Scanner scanner = new Scanner(System.in);
 
     public EmployeeBusiness(List<Employee> instance) {
-        EmployeeBusiness.instance = instance;
-    }
-
-    public static List<Employee> getInstance() {
-        instance = new ArrayList<>();
-        return instance;
+        this.instance = instance;
     }
 
     public void displayList(){
         System.out.println("============= Danh sách nhân viên ============");
         if (instance == null || instance.isEmpty()){
             System.out.println("Danh sách rỗng");
+            return;
         }
         instance.stream().forEach(employee -> employee.displayData());
     }
@@ -30,33 +25,34 @@ public class EmployeeBusiness {
     public void addEmp(){
         boolean flag = true;
         do {
-            Scanner sc = new Scanner(System.in);
             System.out.println("Nhập id emp: ");
-            String id = sc.nextLine();
+            String id = scanner.nextLine();
 
-            boolean unique = false;
+            boolean duplicated = false;
             for (Employee employee : instance) {
                 if (employee.getEmpId().equals(id)) {
                     System.out.println("trùng id, vui lòng nhập lại");
-                    unique = true;
+                    duplicated = true;
                     break;
                 }
             }
 
-            if (unique) continue;
+            if (duplicated) {
+                continue;
+            }
 
             System.out.println("Nhập tên nv: ");
-            String name = sc.nextLine();
+            String name = scanner.nextLine();
 
             System.out.println("Nhập tuổi: ");
-            int age = sc.nextInt();
+            int age = Integer.parseInt(scanner.nextLine());
             if (age < 18){
                 System.out.println("phải từ 18 tuổi trở lên, nhập lại");
                 continue;
             }
 
             System.out.println("Mức lương: ");
-            double salary = sc.nextDouble();
+            double salary = Double.parseDouble(scanner.nextLine());
             if (salary <= 0){
                 System.out.println("mức lương phải > 0, vui lòng nhập lại");
                 continue;
@@ -76,67 +72,111 @@ public class EmployeeBusiness {
             return;
         }
         System.out.println("nhập id nhân viên muốn cập nhật: ");
-        Scanner sc = new Scanner(System.in);
-        String idToUpdate = sc.nextLine();
+        String idToUpdate = scanner.nextLine();
 
-        for (Employee employee : instance) {
-            if (!employee.getEmpId().equals(idToUpdate)) {
-                System.out.println("Id không tồn tại vui lòng nhập lại");
-                return;
-            }
-        }
-
-        String name;
-        int age;
-        double salary;
-        Employee temp = new Employee();
-
-        int index = 0;
+        Employee temp = null;
         for (int i = 0; i < instance.size(); i++) {
             if (instance.get(i).getEmpId().equals(idToUpdate)) {
                 temp = instance.get(i);
-                index = i;
                 break;
             }
         }
 
+        if (temp == null) {
+            System.out.println("Id không tồn tại vui lòng nhập lại");
+            return;
+        }
+
         int choice;
-            System.out.println("nhập thông tin muốn cập nhật (1. tên, 2. tuổi, 3. salary, 0. thoát) ");
-            Scanner sc2 = new Scanner(System.in);
-            choice = sc2.nextInt();
-            if (choice == 1){
-                System.out.println("Nhập tên mới: ");
-                name = sc.nextLine();
-                temp.setEmpName(name);
-            } else if(choice == 2){
-                System.out.println("Nhập tuổi mới: ");
-                age = sc.nextInt();
-                temp.setAge(age);
-            } else if (choice == 3){
-                System.out.println("Nhập salary mới: ");
-                salary = sc.nextDouble();
-                temp.setSalary(salary);
-            } else{
-                System.out.println("Ko hợp lệ! thoát");
+        System.out.println("nhập thông tin muốn cập nhật (1. tên, 2. tuổi, 3. salary, 0. thoát) ");
+        choice = Integer.parseInt(scanner.nextLine());
+        if (choice == 1){
+            System.out.println("Nhập tên mới: ");
+            String name = scanner.nextLine();
+            temp.setEmpName(name);
+        } else if(choice == 2){
+            System.out.println("Nhập tuổi mới: ");
+            int age = Integer.parseInt(scanner.nextLine());
+            if (age < 18) {
+                System.out.println("phải từ 18 tuổi trở lên, nhập lại");
                 return;
             }
-        instance.set(index, temp);
+            temp.setAge(age);
+        } else if (choice == 3){
+            System.out.println("Nhập salary mới: ");
+            double salary = Double.parseDouble(scanner.nextLine());
+            if (salary <= 0) {
+                System.out.println("mức lương phải > 0, vui lòng nhập lại");
+                return;
+            }
+            temp.setSalary(salary);
+        } else{
+            System.out.println("Ko hợp lệ! thoát");
+            return;
+        }
+        System.out.println("Cập nhật thành công!");
     }
 
-    void removeEmp(){
+    public void removeEmp(){
+        if (instance == null || instance.isEmpty()){
+            System.out.println("Danh sách rỗng");
+            return;
+        }
+        System.out.println("Nhập id nhân viên muốn xóa: ");
+        String idToDelete = scanner.nextLine();
+
+        boolean removed = instance.removeIf(employee -> employee.getEmpId().equals(idToDelete));
+        if (removed) {
+            System.out.println("Xóa thành công!");
+        } else {
+            System.out.println("Id không tồn tại");
+        }
 
     }
-    void searchByName(){
+    public void searchByName(){
         String name;
         System.out.println("nhập tên cần tìm: ");
-        Scanner sc = new Scanner(System.in);
-        name = sc.nextLine();
+        name = scanner.nextLine();
+
+        List<Employee> matched = instance.stream()
+                .filter(employee -> employee.getEmpName().toLowerCase().contains(name.toLowerCase()))
+                .toList();
+
+        if (matched.isEmpty()) {
+            System.out.println("Không tìm thấy nhân viên phù hợp");
+            return;
+        }
+
+        System.out.println("Kết quả tìm kiếm:");
+        matched.forEach(Employee::displayData);
 
     }
-    void empSort(){
+    public void empSort(){
+        if (instance == null || instance.isEmpty()){
+            System.out.println("Danh sách rỗng");
+            return;
+        }
+        instance.sort((employee1, employee2) -> Double.compare(employee2.getSalary(), employee1.getSalary()));
+        System.out.println("Đã sắp xếp giảm dần theo lương");
 
     }
-    void empFilter(){
+    public void empFilter(){
+        if (instance == null || instance.isEmpty()){
+            System.out.println("Danh sách rỗng");
+            return;
+        }
+
+        List<Employee> excellent = instance.stream()
+                .filter(employee -> employee.getSalary() >= 2000)
+                .toList();
+
+        if (excellent.isEmpty()) {
+            System.out.println("Không có nhân viên xuất sắc");
+            return;
+        }
+
+        System.out.println("Danh sách nhân viên xuất sắc:");
+        excellent.forEach(Employee::displayData);
 
     }
 

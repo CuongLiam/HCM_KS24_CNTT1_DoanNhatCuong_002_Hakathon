@@ -1,7 +1,6 @@
 package ra.presentation;
 
 import ra.business.EmployeeBusiness;
-import ra.business.EmployeeBusinessFactory;
 import ra.entity.Employee;
 
 import java.util.ArrayList;
@@ -19,7 +18,7 @@ public class EmployeeManagement {
         int choice;
         do {
             displayMenu();
-            choice = sc.nextInt();
+            choice = Integer.parseInt(sc.nextLine());
             switch (choice){
                 case 1:{
                     employees.displayList();
@@ -34,16 +33,22 @@ public class EmployeeManagement {
                     break;
                 }
                 case 4:{
+                    employees.removeEmp();
                     break;
                 }
                 case 5:{
+                    employees.searchByName();
 
                     break;
                 }
                 case 6:{
+                    employees.empFilter();
+                    break;
 
                 }
                 case 7:{
+                    employees.empSort();
+                    break;
 
                 }
                 case 8:{
